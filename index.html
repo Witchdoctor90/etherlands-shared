@@ -2,13 +2,281 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ETHERLANDS</title>
-<style>body{max-width:40rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;background:#14111f;color:#e8e4f5}a{color:#6fd6e8}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ETHERLANDS: a pixel art action roguelite for Android</title>
+<meta name="description" content="The Heart of the world is broken, and its shards turned guardians into monsters. Fall, return, and find out who waits at the end. In beta on Google Play.">
+<meta name="theme-color" content="#07050f">
+<link rel="canonical" href="https://witchdoctor90.github.io/etherlands-shared/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ETHERLANDS">
+<meta property="og:description" content="The Heart is broken. Someone has to go back for it.">
+<meta property="og:image" content="https://witchdoctor90.github.io/etherlands-shared/assets/img/og.jpg">
+<meta property="og:url" content="https://witchdoctor90.github.io/etherlands-shared/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preload" as="image" href="assets/img/gate-still.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/pixelify-sans-latin-700-normal.woff2" crossorigin>
+<style>
+@font-face{font-family:Pixelify;font-weight:700;font-display:swap;src:url(assets/fonts/pixelify-sans-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Pixelify;font-weight:400;font-display:swap;src:url(assets/fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(assets/fonts/inter-400.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(assets/fonts/inter-600.woff2) format('woff2')}
+:root{--night:#07050f;--ink:#f3eeff;--dim:#b3a9cf;--pink:#ff5cc8;--cyan:#5fe6ff;--gold:#ffe45e;--line:#2a2145;--pad:clamp(20px,5vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--night)}
+body{font:400 clamp(16px,1.15vw,19px)/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:var(--night);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+.px{image-rendering:pixelated}
+h1,h2,h3,.say{font-family:Pixelify,system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:.005em;text-wrap:balance}
+h2{font-size:clamp(36px,6.4vw,92px)}
+h3{font-size:clamp(24px,2.4vw,34px)}
+p{text-wrap:pretty}
+.wrap>h2+.lead{margin-top:18px}.scene .wrap>h2+.lead{margin-top:0}
+.lead{font-size:clamp(18px,1.6vw,24px);line-height:1.5;color:var(--dim);max-width:34em}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px;border-radius:6px}
+
+/* the bar */
+.bar{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(12px + env(safe-area-inset-top)) var(--pad) 12px;transform:translateY(-110%);transition:transform .35s;background:#07050fcc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff14}
+.bar.on{transform:none}
+.bar img{height:24px;width:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:14px;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.play{background:var(--gold);color:#1a1230;box-shadow:0 0 0 0 #ffe45e00}
+.btn.play:hover{box-shadow:0 8px 40px #ffe45e55}
+.btn.beta{border:1px solid #ffffff4d;background:#0b071aa6;backdrop-filter:blur(6px)}
+.btn.beta:hover{background:#ffffff1f}
+.btn svg{width:20px;height:20px;fill:currentColor}
+.bar .btn{min-height:44px;padding:0 18px;font-size:15px}
+
+/* the banner stays while the page rises over it */
+.hero{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;text-align:center}
+.hero .art{position:absolute;inset:0;transform-origin:50% 60%;will-change:transform}
+.hero .art img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.hero .art:after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 40%,#07050fd9 100%),linear-gradient(#07050fb3,transparent 38%,transparent 56%,#07050ff2 88%)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;height:100%;padding:clamp(56px,11svh,120px) var(--pad) max(7svh,36px);display:flex;flex-direction:column;gap:clamp(12px,2svh,22px);align-items:center;will-change:opacity,transform}
+.hero h1{line-height:0}
+.hero h1 img{width:min(86vw,820px);height:auto;filter:drop-shadow(0 0 34px #38dcffb3) drop-shadow(0 6px 0 #07050f)}
+.hero .in>p:first-of-type{margin-top:auto}
+.hero p{font-size:clamp(18px,2vw,26px);line-height:1.4;max-width:22em;text-shadow:0 2px 14px #000}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.note{font-size:14px!important;color:#d9d0f0}
+.note b{color:var(--gold);font-weight:600}
+
+main{position:relative;z-index:2;background:linear-gradient(transparent,var(--night) 42svh)}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+
+/* the story */
+.story{padding:56svh 0 14vh}
+.say{font-size:clamp(34px,6vw,86px);max-width:15em;margin-bottom:.52em;color:#ffffff24;transition:color .7s}
+.say.on{color:var(--ink)}
+.say em{font-style:normal}.say.on em{color:var(--pink)}
+
+.scene{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.scene>img,.scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--night),#07050f59 24%,#07050f40 45%,#07050fe6 88%,var(--night))}
+.scene .wrap{width:100%;padding-block:22vh 14vh;display:grid;gap:18px}
+.scene .lead{color:#dcd4f2}
+.scene.r .wrap{justify-items:end;text-align:right}
+
+.film{padding:12vh 0}
+.frame{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,2vw,28px);overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 120px #b43cff40}
+.frame video{width:100%;height:100%}
+
+/* who they were */
+.fallen{padding:14vh 0 10vh}
+.fallen .lead{margin-top:20px}
+.row{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:44px var(--pad) 28px;margin:0 calc(50% - 50vw);scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.beast{flex:0 0 min(78vw,380px);scroll-snap-align:center;border-radius:24px;padding:22px 24px 28px;background:linear-gradient(#150e2b,#0b0718);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.beast .pic{height:240px;display:grid;place-items:end center;background:radial-gradient(50% 38% at 50% 92%,color-mix(in srgb,var(--c) 45%,transparent),transparent)}
+.beast img{max-height:230px;width:auto}
+.beast p{color:var(--dim)}
+.hint{color:var(--dim);font-size:14px}
+
+/* who goes back */
+.heroes{padding:14vh 0}
+.six{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:56px}
+.six li{list-style:none;padding:26px 14px 24px;border-radius:20px;border:1px solid transparent;text-align:center;display:grid;gap:12px;justify-items:center;align-content:start}
+.six .pic{height:150px;display:grid;place-items:end center}
+.six img{height:150px;width:auto}
+.six p{font-size:15px;line-height:1.45;color:var(--dim)}
+
+/* the spirits */
+.spirits{padding:14vh 0}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:52px}
+.four img{border-radius:22px;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border:1px solid var(--line)}
+
+/* he waits */
+.waits{min-height:150vh;align-items:start}
+.waits>img{height:112vh;object-position:50% 40%}
+.waits:before{background:linear-gradient(var(--night),transparent 16%,transparent 56%,var(--night) 74%)}
+.waits .wrap{min-height:150vh;padding-block:0 14vh;align-content:end;justify-items:center;text-align:center}
+.tag{font-weight:600;color:var(--gold);font-size:16px}
+
+.end{padding:16vh 0 12vh;text-align:center}
+.end .wrap{display:grid;justify-items:center;gap:22px}
+.end img.icon{border-radius:26px;width:108px;height:108px}
+footer{border-top:1px solid var(--line);padding:28px var(--pad) calc(28px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:center;font-size:15px;color:var(--dim)}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+
+.js .up{opacity:0;transform:translateY(34px);transition:opacity .8s,transform .8s cubic-bezier(.2,.7,.2,1)}
+.js .up.on{opacity:1;transform:none}
+@media(max-width:900px){
+ .six{grid-template-columns:repeat(2,1fr)}
+ .four{grid-template-columns:repeat(2,1fr);gap:12px}
+ .scene.r .wrap{justify-items:start;text-align:left}
+ .waits.scene>img{object-position:50% 50%}
+}
+@media(max-width:520px){.hero .cta{width:100%}.hero .btn{flex:1 1 100%}.bar .btn.beta{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .up{opacity:1;transform:none;transition:none}.bar,.say,.btn{transition:none}}
+</style>
 </head>
 <body>
-<h1>ETHERLANDS</h1>
-<p>Pixel art action roguelite.</p>
-<p><a href="privacy.html">Privacy policy</a></p>
+<script>document.documentElement.classList.add('js')</script>
+<nav class="bar" aria-label="ETHERLANDS">
+  <a href="#top" aria-label="Back to the top"><img class="px" src="assets/img/logo.png" width="187" height="40" alt="ETHERLANDS"></a>
+  <span class="cta"><a class="btn beta" href="#beta">Join the beta</a><a class="btn play" href="https://play.google.com/store/apps/details?id=com.shadovvdev.etherlands" target="_blank" rel="noopener">Google Play</a></span>
+</nav>
+
+<header class="hero" id="top">
+  <div class="art"><img class="px" id="gate" src="assets/img/gate-still.webp" width="960" height="540" alt="A knight in a red cape stands before a burning gate"></div>
+  <canvas aria-hidden="true"></canvas>
+  <div class="in">
+    <h1><img class="px" src="assets/img/logo.png" width="187" height="40" alt="ETHERLANDS"></h1>
+    <p>The Heart of the world is broken. Someone has to go back for it.</p>
+    <div class="cta">
+      <a class="btn play" href="https://play.google.com/store/apps/details?id=com.shadovvdev.etherlands" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.2v17.6c0 .8.9 1.2 1.5.8l13.7-8.8a1 1 0 0 0 0-1.6L6.5 2.4C5.9 2 5 2.4 5 3.2z"/></svg>Get it on Google Play</a>
+      <a class="btn beta" href="#beta">Join the beta</a>
+    </div>
+    <p class="note"><b>In beta.</b> Access is by invitation for now.</p>
+  </div>
+</header>
+
+<main>
+  <section class="story"><div class="wrap">
+    <p class="say">There was a Heart that held the world together.</p>
+    <p class="say">One of its two guardians reached for it.</p>
+    <p class="say">It <em>broke</em>.</p>
+    <p class="say">Its shards fell on those who only wanted to protect what they loved.</p>
+    <p class="say">Now they are monsters, and the Heart will not let them die.</p>
+    <p class="say">It will not let <em>you</em> die either.</p>
+  </div></section>
+
+  <section class="film" id="trailer"><div class="wrap"><div class="frame up">
+    <video controls playsinline preload="none" poster="assets/img/trailer.jpg" src="assets/video/trailer.mp4" aria-label="ETHERLANDS trailer"></video>
+  </div></div></section>
+
+  <section class="scene">
+    <video muted loop playsinline preload="none" poster="assets/img/v-weapons.webp" data-src="assets/video/weapons.mp4" aria-hidden="true"></video>
+    <div class="wrap"><h2 class="up">No two weapons fight alike.</h2>
+    <p class="lead up">A scythe that throws the moon. A staff that calls down the sun. A book that opens a hole in the floor. What you find on the way decides who you are this time.</p></div>
+  </section>
+
+  <section class="scene r">
+    <video muted loop playsinline preload="none" poster="assets/img/v-elements.webp" data-src="assets/video/elements.mp4" aria-hidden="true"></video>
+    <div class="wrap"><h2 class="up">The elements remember each other.</h2>
+    <p class="lead up">Soak them, then freeze them, then shatter the ice. Set poison on fire. Let the wind carry a storm through a whole room. Every pair does something new.</p></div>
+  </section>
+
+  <section class="fallen"><div class="wrap">
+    <h2 class="up">What would you become to protect someone?</h2>
+    <p class="lead up">Every boss was somebody once. Beat them, and for a moment they remember who.</p>
+    <div class="row" tabindex="0" role="region" aria-label="Who the bosses were">
+      <article class="beast" style="--c:#ff5cc8"><div class="pic"><img class="px" loading="lazy" src="assets/img/boss-bear.webp" width="155" height="123" alt=""></div><h3>Cave Bear</h3><p>She swallowed the shard so that her cubs would not. She no longer knows which of the sounds in the dark are theirs.</p></article>
+      <article class="beast" style="--c:#7ddf64"><div class="pic"><img class="px" loading="lazy" src="assets/img/boss-skking.webp" width="193" height="285" alt=""></div><h3>Skeleton King</h3><p>All he wanted was rest. The shard promised it to him.</p></article>
+      <article class="beast" style="--c:#c78bff"><div class="pic"><img class="px" loading="lazy" src="assets/img/boss-golem.webp" width="252" height="224" alt=""></div><h3>Crystal Golem</h3><p>Built to hold up the roof over the miners. It still does. Nobody has been allowed to leave.</p></article>
+      <article class="beast" style="--c:#ff9a3c"><div class="pic"><img class="px" loading="lazy" src="assets/img/boss-ent.webp" width="283" height="273" alt=""></div><h3>Ancient Ent</h3><p>The forest was dying. A sapling took the shard to save it, and became what the forest is afraid of.</p></article>
+      <article class="beast" style="--c:#5fe6ff"><div class="pic"><img class="px" loading="lazy" src="assets/img/boss-dragon.webp" width="257" height="148" alt=""></div><h3>And the others</h3><p>They will tell you themselves. If you can bring them down.</p></article>
+    </div>
+  </div></section>
+
+  <section class="scene">
+    <video muted loop playsinline preload="none" poster="assets/img/v-bosses.webp" data-src="assets/video/bosses.mp4" aria-hidden="true"></video>
+    <div class="wrap"><h2 class="up">They learn. So must you.</h2>
+    <p class="lead up">Bosses change as they bleed: new shapes, new blows, no room to stand still. Read the floor, find the gap, strike when it costs the most.</p></div>
+  </section>
+
+  <section class="heroes"><div class="wrap">
+    <h2 class="up">Who would you send?</h2>
+    <p class="lead up">Each of them has lost something. That is why they were chosen.</p>
+    <ul class="six">
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-knight.webp" width="29" height="58" alt=""></div><h3>Knight</h3><p>Stood at the gate. The gate fell anyway.</p></li>
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-mage.webp" width="25" height="55" alt=""></div><h3>Mage</h3><p>Lost a teacher, and every book that knew why.</p></li>
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-archer.webp" width="32" height="51" alt=""></div><h3>Archer</h3><p>The forest she called home now hunts her.</p></li>
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-rogue.webp" width="32" height="50" alt=""></div><h3>Rogue</h3><p>Stole the wrong relic. Only once.</p></li>
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-priest.webp" width="24" height="54" alt=""></div><h3>Priest</h3><p>Took in all the wounded. By morning they had changed.</p></li>
+      <li class="up"><div class="pic"><img class="px" loading="lazy" src="assets/img/hero-engineer.webp" width="27" height="52" alt=""></div><h3>Engineer</h3><p>Built the first machine that ran on ether.</p></li>
+    </ul>
+  </div></section>
+
+  <section class="scene r">
+    <video muted loop playsinline preload="none" poster="assets/img/v-lands.webp" data-src="assets/video/lands.mp4" aria-hidden="true"></video>
+    <div class="wrap"><h2 class="up">Every descent is another place.</h2>
+    <p class="lead up">Gardens that bite. A library that whispers. A temple under the water, a hoard with its owner still at home. The way down is never the same twice, and what you carry back makes the next fall shorter.</p></div>
+  </section>
+
+  <section class="spirits"><div class="wrap">
+    <h2 class="up">Something in the dark is willing to help.</h2>
+    <p class="lead up">You may meet one of them. You may not. They will not tell you the price.</p>
+    <div class="four">
+      <img class="up" loading="lazy" src="assets/img/spirit-phoenix.webp" width="540" height="540" alt="The silhouette of a great bird before a fire">
+      <img class="up" loading="lazy" src="assets/img/spirit-tree.webp" width="540" height="540" alt="The silhouette of an old tree with open arms">
+      <img class="up" loading="lazy" src="assets/img/spirit-cat.webp" width="540" height="540" alt="The silhouette of a sitting cat">
+      <img class="up" loading="lazy" src="assets/img/spirit-oracle.webp" width="540" height="540" alt="The silhouette of a hooded figure with a halo">
+    </div>
+  </div></section>
+
+  <section class="scene waits">
+    <img class="px" loading="lazy" src="assets/img/waiting.webp" width="960" height="540" alt="The knight stands before a giant black figure with a crown, many arms and two pale eyes">
+    <div class="wrap">
+      <p class="tag up">The final boss is already in the game</p>
+      <h2 class="up">Who is waiting at the end?</h2>
+      <p class="lead up">He is polite. He is very old. And he remembers every time you died.</p>
+    </div>
+  </section>
+
+  <section class="end" id="beta"><div class="wrap">
+    <img class="icon up" loading="lazy" src="assets/img/icon-180.png" width="180" height="180" alt="">
+    <h2 class="up">Go before everyone else.</h2>
+    <p class="lead up">ETHERLANDS is in closed beta on Google Play. Send us the Gmail address you use in Google Play and we will add you to the testers. After that the store page opens for you.</p>
+    <div class="cta up">
+      <a class="btn play" id="apply" href="mailto:mrvnalexandr@gmail.com?subject=ETHERLANDS%3A%20beta%20request&body=Hello!%20I%20would%20like%20to%20join%20the%20closed%20beta%20of%20ETHERLANDS.%0A%0AThe%20Gmail%20address%20I%20use%20in%20Google%20Play%3A%20">Apply for the beta</a>
+      <a class="btn beta" href="https://play.google.com/store/apps/details?id=com.shadovvdev.etherlands" target="_blank" rel="noopener">Open on Google Play</a>
+    </div>
+  </div></section>
+  <footer><a href="privacy.html">Privacy policy</a><a href="mailto:mrvnalexandr@gmail.com">mrvnalexandr@gmail.com</a><a href="https://witchdoctor90.github.io/?lang=en">More from Shadovv</a></footer>
+</main>
+
+<script>
+(function(){
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches,$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var art=document.querySelector('.hero .art'),inn=document.querySelector('.hero .in'),bar=document.querySelector('.bar'),cv=document.querySelector('.hero canvas'),hero=document.querySelector('.hero');
+  // the flames of the gate move once the page is there
+  if(!calm){var g=new Image();g.onload=function(){document.getElementById('gate').src=g.src};addEventListener('load',function(){g.src='assets/img/gate.webp'})}
+  var due=false;
+  function scroll(){due=false;var h=innerHeight,k=Math.min(1,Math.max(0,scrollY/h));
+    if(!calm){art.style.transform='scale('+(1+k*.14)+')'}
+    art.style.opacity=1-k*.86;inn.style.opacity=Math.max(0,1-k*1.9);if(!calm)inn.style.transform='translateY('+(-k*90)+'px)';
+    inn.style.visibility=k>.6?'hidden':'visible';bar.classList.toggle('on',scrollY>h*.75)}
+  addEventListener('scroll',function(){if(!due){due=true;requestAnimationFrame(scroll)}},{passive:true});scroll();
+  if('IntersectionObserver' in window){
+    var up=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');up.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});$('.up').forEach(function(e){up.observe(e)});
+    var say=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting||e.boundingClientRect.top<0)})},{rootMargin:'0px 0px -38% 0px'});$('.say').forEach(function(e){say.observe(e)});
+    var vid=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(calm)return;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){})}else if(v.src)v.pause()})},{rootMargin:'25% 0px'});$('video[data-src]').forEach(function(v){vid.observe(v)});
+  }else $('.up,.say').forEach(function(e){e.classList.add('on')});
+  // sparks over the gate
+  if(calm)return;
+  var c=cv.getContext('2d'),P=[],W,H,on=true,last=0;
+  function size(){W=cv.width=Math.ceil(innerWidth/3);H=cv.height=Math.ceil(hero.clientHeight/3)}size();addEventListener('resize',size);
+  cv.style.imageRendering='pixelated';
+  for(var i=0;i<70;i++)P.push({x:Math.random(),y:Math.random(),s:.02+Math.random()*.07,p:Math.random()*6,c:['#ffb03a','#ff7a2f','#ffe45e','#5fe6ff'][i%9==0?3:i%3]});
+  new IntersectionObserver(function(e){on=e[0].isIntersecting;if(on)requestAnimationFrame(draw)}).observe(hero);
+  function draw(t){if(!on||scrollY>innerHeight)return void(on&&setTimeout(function(){requestAnimationFrame(draw)},300));requestAnimationFrame(draw);if(t-last<33)return;var d=Math.min(.1,(t-last)/1000);last=t;c.clearRect(0,0,W,H);
+    P.forEach(function(p){p.y-=p.s*d*2;p.x+=Math.sin(t/900+p.p)*.0006;if(p.y<0){p.y=1.02;p.x=Math.random()}c.globalAlpha=(.4+.6*Math.abs(Math.sin(t/300+p.p)))*Math.min(1,p.y*2.2);c.fillStyle=p.c;c.fillRect(p.x*W|0,p.y*H|0,p.s>.06?2:1,p.s>.06?2:1)})}
+})();
+</script>
 </body>
 </html>
