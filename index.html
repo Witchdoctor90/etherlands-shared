@@ -29,7 +29,7 @@ body{font:400 clamp(18px,1.3vw,22px)/1.5 Alegreya,Georgia,serif;color:var(--ink)
 img,video{display:block;max-width:100%}
 a{color:inherit}
 .px{image-rendering:pixelated}
-h1,h2,h3,.say{font-family:Pixelify,system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:.005em;text-wrap:balance}
+h1,h2,h3{font-family:Pixelify,system-ui,sans-serif;font-weight:700;line-height:1.06;letter-spacing:.005em;text-wrap:balance}
 h2{font-size:clamp(36px,6.4vw,92px)}
 h3{font-size:clamp(24px,2.4vw,34px)}
 p{text-wrap:pretty}
@@ -69,12 +69,6 @@ p{text-wrap:pretty}.hero p,#beta p{text-wrap:balance}
 main{position:relative;z-index:2;background:linear-gradient(transparent,var(--night) 42svh)}
 .wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
 
-/* the story */
-.story{padding:56svh 0 14vh}
-.say{font-size:clamp(34px,6vw,86px);max-width:15em;margin-bottom:.52em;color:#ffffff24;transition:color .7s}
-.say.on{color:var(--ink)}
-.say em{font-style:normal}.say.on em{color:var(--pink)}
-
 .scene{position:relative;min-height:100vh;min-height:100svh;display:grid;align-items:end;overflow:hidden;isolation:isolate}
 .scene>img,.scene>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .scene:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--night),#07050f59 24%,#07050f40 45%,#07050fe6 88%,var(--night))}
@@ -82,9 +76,15 @@ main{position:relative;z-index:2;background:linear-gradient(transparent,var(--ni
 .scene .lead{color:#dcd4f2}
 .scene.r .wrap{justify-items:end;text-align:right}
 
-.film{padding:12vh 0}
-.frame{position:relative;aspect-ratio:16/9;border-radius:clamp(14px,2vw,28px);overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 120px #b43cff40}
-.frame video{width:100%;height:100%}
+.film{padding:10svh 0 12vh}
+.frame{position:relative;aspect-ratio:2.39;border-radius:clamp(14px,2vw,28px);overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 120px #b43cff40}
+.frame video{display:block;width:100%;height:100%;object-fit:cover}
+.frame video:fullscreen{object-fit:contain}
+.sound{position:absolute;right:clamp(10px,2vw,28px);bottom:clamp(10px,2vw,28px);border:0;cursor:pointer;color:#160b26;background:var(--gold);font-family:inherit;box-shadow:0 6px 30px #000a}
+.sound svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sound[hidden]{display:none}
+.said{min-height:3.2em;margin-top:18px;text-align:center;font-size:clamp(20px,1.9vw,28px);line-height:1.4;color:#dcd4f2}
+@media(max-width:700px){.film .wrap{padding:0}.frame{border-radius:0;border-inline:0;overflow:visible;margin-bottom:76px}.sound{right:auto;left:50%;transform:translateX(-50%)!important;bottom:-66px}.said{padding:0 var(--pad)}}
 
 /* who they were */
 .fallen{padding:14vh 0 10vh}
@@ -132,7 +132,7 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
  .waits.scene>img{object-position:50% 50%}
 }
 @media(max-width:520px){.hero .cta{width:100%}.hero .btn{flex:1 1 100%}.bar .btn.beta{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .up{opacity:1;transform:none;transition:none}.bar,.say,.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .up{opacity:1;transform:none;transition:none}.bar,.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -157,18 +157,11 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
 </header>
 
 <main>
-  <section class="story"><div class="wrap">
-    <p class="say">There was a Heart that held the world together.</p>
-    <p class="say">One of its two guardians reached for it.</p>
-    <p class="say">It <em>broke</em>.</p>
-    <p class="say">Its shards fell on those who only wanted to protect what they loved.</p>
-    <p class="say">Now they are monsters, and the Heart will not let them die.</p>
-    <p class="say">It will not let <em>you</em> die either.</p>
-  </div></section>
-
   <section class="film" id="trailer"><div class="wrap"><div class="frame up">
-    <video controls playsinline preload="none" poster="assets/img/trailer.jpg" src="assets/video/trailer.mp4" aria-label="ETHERLANDS trailer"></video>
-  </div></div></section>
+    <video id="film" controls playsinline preload="none" poster="assets/img/trailer.jpg" src="assets/video/trailer.mp4" aria-label="ETHERLANDS trailer"><track kind="captions" srclang="en" label="English" src="assets/video/trailer-en.vtt"></video>
+    <button class="btn sound" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Watch with sound</button>
+    </div><p class="said" aria-hidden="true"></p>
+  </div></section>
 
   <section class="scene">
     <video muted loop playsinline preload="none" poster="assets/img/v-weapons.webp" data-src="assets/video/weapons.mp4" aria-hidden="true"></video>
@@ -265,9 +258,16 @@ footer a{min-height:44px;display:inline-flex;align-items:center}
   addEventListener('scroll',function(){if(!due){due=true;requestAnimationFrame(scroll)}},{passive:true});scroll();
   if('IntersectionObserver' in window){
     var up=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');up.unobserve(e.target)}})},{rootMargin:'0px 0px -12% 0px'});$('.up').forEach(function(e){up.observe(e)});
-    var say=new IntersectionObserver(function(es){es.forEach(function(e){e.target.classList.toggle('on',e.isIntersecting||e.boundingClientRect.top<0)})},{rootMargin:'0px 0px -38% 0px'});$('.say').forEach(function(e){say.observe(e)});
     var vid=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(calm)return;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){})}else if(v.src)v.pause()})},{rootMargin:'25% 0px'});$('video[data-src]').forEach(function(v){vid.observe(v)});
-  }else $('.up,.say').forEach(function(e){e.classList.add('on')});
+  }else $('.up').forEach(function(e){e.classList.add('on')});
+  // the trailer starts by itself, silent and with captions; one tap restarts it with sound
+  (function(){var f=document.getElementById('film'),b=document.querySelector('.sound'),said=document.querySelector('.said'),tr=f.textTracks[0],quiet=true,ours=false,save=navigator.connection&&navigator.connection.saveData;
+    if(calm||save||!('IntersectionObserver' in window)){said.hidden=true;return}
+    f.controls=false;f.muted=true;f.loop=true;b.hidden=false;tr.mode='hidden';
+    tr.addEventListener('cuechange',function(){var c=quiet&&tr.activeCues&&tr.activeCues[0];said.textContent=c?c.text:''});
+    function loud(){if(!quiet)return;quiet=false;said.textContent='';tr.mode='disabled';b.hidden=true;f.loop=false;f.muted=false;f.controls=true;f.currentTime=0;var p=f.play();if(p)p.catch(function(){})}
+    b.addEventListener('click',loud);f.addEventListener('click',function(e){if(quiet){e.preventDefault();loud()}});
+    new IntersectionObserver(function(e){if(e[e.length-1].isIntersecting){if(quiet||ours){ours=false;var p=f.play();if(p)p.catch(function(){if(quiet)f.controls=true})}}else if(!f.paused&&document.fullscreenElement!==f){ours=true;f.pause()}},{threshold:.35}).observe(f)})();
   // sparks over the gate
   if(calm)return;
   var c=cv.getContext('2d'),P=[],W,H,on=true,last=0;
